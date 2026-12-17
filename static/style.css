@@ -1,0 +1,498 @@
+/* =========================================================
+   GLOBAL THEME
+========================================================= */
+
+/* .stApp {
+  background-color: #0A0D14;
+  color: #fff;
+}
+
+[data-testid="stSidebar"] {
+  background-color: #111520;
+} */
+
+/* =========================================================
+   TYPOGRAPHY (SCOPED – safer)
+========================================================= */
+
+/* .block-container,
+.block-container * {
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   LAYOUT
+========================================================= */
+
+/* .block-container {
+  padding: 50px 3rem !important;
+  max-width: 750px !important;
+} */
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+/* 
+button,
+.stButton button,
+.stDownloadButton button,
+.MuiBox-root button {
+  background-color: #181D2A !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0 !important;
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   INPUTS & TEXT ELEMENTS
+========================================================= */
+
+/* input,
+textarea,
+p,
+li,
+code,
+[data-testid="stSelectbox"] > div > div,
+[data-baseweb="select"] > div,
+[data-baseweb="popover"] ul,
+[data-baseweb="menu"] {
+  border-radius: 0 !important;
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   METRICS
+========================================================= */
+
+/* [data-testid="stMetric"] {
+  background-color: #181D2A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1rem 1.2rem;
+  border-radius: 0;
+}
+
+[data-testid="stMetric"] div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+[data-testid="stMetricValue"] {
+  font-size: 1.5rem !important;
+  font-weight: 400 !important;
+}
+
+[data-testid="stMetricLabel"] {
+  font-size: 15px !important;
+  opacity: 0.6;
+}
+
+[data-testid="stMetric"] div label p {
+  font-size: 16px !important;
+} */
+
+/* =========================================================
+   CONTAINERS / CARDS
+========================================================= */
+/* 
+.stContainer,
+.stExpander,
+.stTabs,
+.stColumns,
+.stPopover,
+.stAlertContainer,
+.stStatusContainer,
+.stMetric,
+.stTable,
+.stDataFrame,
+.stForm,
+.stSelectbox,
+[data-baseweb="select"] > div,
+[data-testid="stForm"],
+[data-testid="stMetric"],
+[data-testid="stNumberInputContainer"],
+[data-testid="stDataFrameColumnMenu"],
+[data-testid="stHeadingWithActionElements"],
+[data-testid="stCaptionContainer"] p,
+[data-testid="stAlertContentInfo"] p,
+[data-testid="stSidebarNavLink"],
+[data-testid="stMarkdownContainer"] h3,
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+div[role="menu"],
+div[role="menuitem"] {
+  border-radius: 0 !important;
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   DATAFRAME FIX
+========================================================= */
+
+/* .stDataFrame,
+.stDataFrame div,
+.stDataFrameGlideDataEditor {
+  border-radius: 0 !important;
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   INTERACTIVE ELEMENTS
+========================================================= */
+
+/* .stTextInput,
+.stTextArea,
+.stNumberInput,
+.stSlider,
+.stMultiselect,
+.stRadio,
+.stCheckbox,
+.stToggle,
+.stFileUploader,
+.stColorPicker,
+.stDateInput,
+.stTimeInput,
+.stCameraInput,
+[data-testid="stTextInput"] > div,
+[data-testid="stButton"] button,
+[data-testid="stBaseButton-secondaryFormSubmit"],
+[data-testid="stStatusWidget"] {
+  border-radius: 0 !important;
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   MARKDOWN
+========================================================= */
+
+/* [data-testid="stMarkdownContainer"] strong {
+  font-family: 'AdobeClean', sans-serif !important;
+} */
+
+/* =========================================================
+   FORM
+========================================================= */
+
+/* .stForm {
+  margin-top: 2rem !important;
+  padding: 1.5rem 1rem !important;
+  background-color: #181D2A !important;
+  color: #fff;
+} */
+
+/* =========================================================
+   GLOBAL THEME
+   - Swapped flat black for a subtle radial gradient so the
+     page has depth instead of looking like a single black box.
+   - Added CSS vars so the accent gradient is defined once and
+     reused everywhere (buttons, borders, focus states, LIVE dot).
+========================================================= */
+
+:root {
+  --accent-1: #00D4FF;
+  --accent-2: #7B61FF;
+  --accent-grad: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  --surface: #151A26;
+  --surface-hover: #1C2233;
+  --border: rgba(255, 255, 255, 0.08);
+  --success: #34D399;
+  --error: #F87171;
+}
+
+.stApp {
+  background: radial-gradient(circle at top, #10141F 0%, #05070C 65%);
+  color: #fff;
+}
+
+[data-testid="stSidebar"] {
+  background-color: #0D1017;
+  border-right: 1px solid var(--border);
+}
+
+/* =========================================================
+   TYPOGRAPHY
+========================================================= */
+
+.block-container,
+.block-container * {
+  font-family: 'AdobeClean', sans-serif !important;
+}
+
+.block-container {
+  padding: 50px 3rem !important;
+  max-width: 780px !important;
+}
+
+/* App title gets the gradient treatment instead of plain white */
+[data-testid="stMarkdownContainer"] h1 {
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+/* =========================================================
+   BUTTONS
+   - Rounded from 0 -> 10px, gradient fill, lift + glow on hover.
+   - Keep the old flat look? swap var(--accent-grad) back to
+     #181D2A and border-radius back to 0 if you want the old feel.
+========================================================= */
+
+button,
+.stButton button,
+.stDownloadButton button,
+.MuiBox-root button {
+  background: var(--accent-grad) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  color: #05070C !important;
+  font-family: 'AdobeClean', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+button:hover,
+.stButton button:hover,
+.stDownloadButton button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(123, 97, 255, 0.35);
+  filter: brightness(1.08);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   INPUTS & TEXT ELEMENTS
+========================================================= */
+
+input,
+textarea,
+p,
+li,
+code,
+[data-testid="stSelectbox"] > div > div,
+[data-baseweb="select"] > div,
+[data-baseweb="popover"] ul,
+[data-baseweb="menu"] {
+  border-radius: 8px !important;
+  font-family: 'AdobeClean', sans-serif !important;
+}
+
+input,
+textarea {
+  background-color: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: #fff !important;
+  transition: border-color 0.15s ease;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--accent-1) !important;
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15) !important;
+}
+
+/* =========================================================
+   METRICS
+   - Left accent bar + soft shadow instead of a flat gray box,
+     small hover lift so the sidebar stats feel alive.
+========================================================= */
+
+[data-testid="stMetric"] {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-1);
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+[data-testid="stMetric"]:hover {
+  transform: translateY(-2px);
+  border-left-color: var(--accent-2);
+}
+
+[data-testid="stMetric"] div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+[data-testid="stMetricValue"] {
+  font-size: 1.6rem !important;
+  font-weight: 600 !important;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-testid="stMetricLabel"] {
+  font-size: 15px !important;
+  opacity: 0.65;
+}
+
+[data-testid="stMetric"] div label p {
+  font-size: 16px !important;
+}
+
+/* =========================================================
+   CONTAINERS / CARDS
+========================================================= */
+
+.stContainer,
+.stExpander,
+.stTabs,
+.stColumns,
+.stPopover,
+.stAlertContainer,
+.stStatusContainer,
+.stMetric,
+.stTable,
+.stDataFrame,
+.stForm,
+.stSelectbox,
+[data-baseweb="select"] > div,
+[data-testid="stForm"],
+[data-testid="stMetric"],
+[data-testid="stNumberInputContainer"],
+[data-testid="stDataFrameColumnMenu"],
+[data-testid="stHeadingWithActionElements"],
+[data-testid="stCaptionContainer"] p,
+[data-testid="stAlertContentInfo"] p,
+[data-testid="stSidebarNavLink"],
+[data-testid="stMarkdownContainer"] h3,
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+div[role="menu"],
+div[role="menuitem"] {
+  border-radius: 10px !important;
+  font-family: 'AdobeClean', sans-serif !important;
+}
+
+/* =========================================================
+   POSTURE / FEEDBACK ALERTS
+   - This is the part that will matter most while training:
+     a wrong-form warning should visually read as "wrong"
+     at a glance (red glow), correct form as calm green.
+========================================================= */
+
+[data-testid="stAlertContentSuccess"] {
+  background: rgba(52, 211, 153, 0.1) !important;
+  border: 1px solid var(--success) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.15);
+}
+
+[data-testid="stAlertContentError"] {
+  background: rgba(248, 113, 113, 0.1) !important;
+  border: 1px solid var(--error) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 16px rgba(248, 113, 113, 0.2);
+  animation: alert-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes alert-pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(248, 113, 113, 0.15); }
+  50% { box-shadow: 0 0 22px rgba(248, 113, 113, 0.35); }
+}
+
+/* =========================================================
+   DATAFRAME FIX
+========================================================= */
+
+.stDataFrame,
+.stDataFrame div,
+.stDataFrameGlideDataEditor {
+  border-radius: 10px !important;
+  font-family: 'AdobeClean', sans-serif !important;
+}
+
+/* =========================================================
+   INTERACTIVE ELEMENTS
+========================================================= */
+
+.stTextInput,
+.stTextArea,
+.stNumberInput,
+.stSlider,
+.stMultiselect,
+.stRadio,
+.stCheckbox,
+.stToggle,
+.stFileUploader,
+.stColorPicker,
+.stDateInput,
+.stTimeInput,
+.stCameraInput,
+[data-testid="stTextInput"] > div,
+[data-testid="stButton"] button,
+[data-testid="stBaseButton-secondaryFormSubmit"],
+[data-testid="stStatusWidget"] {
+  border-radius: 10px !important;
+  font-family: 'AdobeClean', sans-serif !important;
+}
+
+/* =========================================================
+   MARKDOWN
+========================================================= */
+
+[data-testid="stMarkdownContainer"] strong {
+  font-family: 'AdobeClean', sans-serif !important;
+  color: var(--accent-1);
+}
+
+/* =========================================================
+   FORM (login card + in-session forms)
+   - Centered "glass card" feel via border + shadow + gradient
+     top edge, instead of a plain gray rectangle.
+========================================================= */
+
+.stForm {
+  margin-top: 2rem !important;
+  padding: 2rem 1.75rem !important;
+  background-color: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  position: relative;
+  color: #fff;
+}
+
+.stForm::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: var(--accent-grad);
+}
+
+/* =========================================================
+   LIVE SESSION INDICATOR (optional helper class)
+   Add <span class="live-dot"></span> next to a "Session Active"
+   label in your camera view for a pulsing recording-style dot.
+========================================================= */
+
+.live-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--error);
+  margin-right: 6px;
+  animation: live-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.3); }
+}
