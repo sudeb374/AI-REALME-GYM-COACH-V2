@@ -345,13 +345,66 @@ def _warmup_pose_landmarker():
         return False
 
 
+def _read_config_value(key):
+    """Read a non-empty config value from environment variables or Streamlit secrets."""
+    value = os.environ.get(key, "")
+    if value:
+        return value
+    try:
+        return str(st.secrets.get(key, "") or "")
+    except Exception:
+        return ""
+
+
 def _get_rtc_configuration():
-    """Use Google STUN when DNS resolves; fall back to local host ICE candidates if offline."""
+    """Build WebRTC ICE servers supporting custom TURN, HF/Twilio TURN, and multi-STUN fallback."""
+    ice_servers = []
+
+    turn_url = _read_config_value("TURN_SERVER_URL")
+    turn_username = _read_config_value("TURN_USERNAME")
+    turn_password = _read_config_value("TURN_PASSWORD")
+    if turn_url and turn_username and turn_password:
+        ice_servers.append(
+            {
+                "urls": [u.strip() for u in turn_url.split(",") if u.strip()],
+                "username": turn_username,
+                "credential": turn_password,
+            }
+        )
+
+    for env_key in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "HF_TOKEN"):
+        if not os.environ.get(env_key):
+            secret_val = _read_config_value(env_key)
+            if secret_val:
+                os.environ[env_key] = secret_val
+
+    if os.environ.get("HF_TOKEN") or (
+        os.environ.get("TWILIO_ACCOUNT_SID") and os.environ.get("TWILIO_AUTH_TOKEN")
+    ):
+        try:
+            from streamlit_webrtc.credentials import get_available_ice_servers
+
+            available = get_available_ice_servers()
+            if available:
+                ice_servers.extend(available)
+        except Exception as error:
+            print(f"[WebRTC] TURN lookup fallback: {type(error).__name__}", flush=True)
+
     try:
         _original_getaddrinfo("stun.l.google.com", 19302, socket.AF_INET, socket.SOCK_DGRAM)
-        return {"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]}
+        ice_servers.append(
+            {
+                "urls": [
+                    "stun:stun.l.google.com:19302",
+                    "stun:stun1.l.google.com:19302",
+                    "stun:stun.cloudflare.com:3478",
+                ]
+            }
+        )
     except OSError:
-        return {"iceServers": []}
+        pass
+
+    return {"iceServers": ice_servers}
 
 
 def prepare_voice():
