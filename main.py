@@ -2,9 +2,15 @@ import socket
 
 _original_getaddrinfo = socket.getaddrinfo
 
-def _ipv4_only(host, port, family=0, *args, **kwargs):
-    return _original_getaddrinfo(host, port, socket.AF_INET, *args, **kwargs)
-socket.getaddrinfo = _ipv4_only
+def _ipv4_preferred(host, port, family=0, *args, **kwargs):
+    if family == 0 and host and ":" not in str(host):
+        try:
+            return _original_getaddrinfo(host, port, socket.AF_INET, *args, **kwargs)
+        except socket.gaierror:
+            pass
+    return _original_getaddrinfo(host, port, family, *args, **kwargs)
+
+socket.getaddrinfo = _ipv4_preferred
 
 
 import os
@@ -28,7 +34,7 @@ from services.persistence.exercise_repository import init_db, get_users_exercise
 from services.vision.exercise_video_processor import VideoProcessorClass
 from services.tracking.metrics import sync_metrics_update
 from services.coaching.llm import LLMCoach
-from services.coaching.tts import TextToSpeech
+from services.coaching.tts import TextToSpeech, detect_audio_format
 from services.coaching.voice_pipeline import VoicePipeline
 # 1111111111111111111111111111111111111111
 
@@ -315,6 +321,39 @@ def handle_logout():
     # or clear Session State.
 
 
+@st.cache_resource(show_spinner=False)
+def _warmup_pose_landmarker():
+    """Warm up MediaPipe PoseLandmarker once per process so WebRTC offer handshake stays fast."""
+    try:
+        from mediapipe.tasks import python as mp_python
+        from mediapipe.tasks.python import vision as mp_vision
+
+        model_path = os.path.join(os.getcwd(), "ml_models", "pose_landmarker_full.task")
+        options = mp_vision.PoseLandmarkerOptions(
+            base_options=mp_python.BaseOptions(model_asset_path=model_path),
+            running_mode=mp_vision.RunningMode.VIDEO,
+            min_pose_detection_confidence=0.7,
+            min_pose_presence_confidence=0.7,
+            min_tracking_confidence=0.7,
+            output_segmentation_masks=False,
+        )
+        landmarker = mp_vision.PoseLandmarker.create_from_options(options)
+        landmarker.close()
+        return True
+    except Exception as error:
+        print(f"[Vision] Warmup skipped: {type(error).__name__}", flush=True)
+        return False
+
+
+def _get_rtc_configuration():
+    """Use Google STUN when DNS resolves; fall back to local host ICE candidates if offline."""
+    try:
+        _original_getaddrinfo("stun.l.google.com", 19302, socket.AF_INET, socket.SOCK_DGRAM)
+        return {"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]}
+    except OSError:
+        return {"iceServers": []}
+
+
 def prepare_voice():
 
     if getattr(
@@ -338,12 +377,15 @@ def prepare_voice():
         api_key = os.environ.get("GROQ_API_KEY", "")
 
         if not api_key:
-            api_key = st.secrets.get("GROQ_API_KEY", "")
+            try:
+                api_key = st.secrets.get("GROQ_API_KEY", "")
+            except Exception:
+                api_key = ""
 
-        client = Groq(api_key=api_key)
+        client = Groq(api_key=api_key) if api_key else None
 
         pipeline = VoicePipeline(
-            LLMCoach(client),
+            LLMCoach(client) if client else LLMCoach(type("OfflineClient", (), {})()),
             TextToSpeech()
         )
 
@@ -647,6 +689,14 @@ def main():
         False
     )
 
+    webrtc_key = f"exercise-analysis-{st.session_state.workout_session_id}"
+    existing_ctx = st.session_state.get(webrtc_key) if workout_started else None
+    sidebar_stream_playing = bool(
+        existing_ctx
+        and getattr(existing_ctx, "state", None)
+        and existing_ctx.state.playing
+    )
+
     prepare_voice()
 
     # 4444444444444444444444444444444444444444
@@ -766,18 +816,13 @@ def main():
                 st.session_state.voice_status
             )
 
-                # 1111111111111111111111111111111111111111
-        # FIX: Independent sidebar metrics fragment
-
         @st.fragment(
-            run_every=0.5 if workout_started else None
+            run_every=0.5 if sidebar_stream_playing else None
         )
         def poll_sidebar_metrics():
             render_sidebar_metrics(st.empty())
 
         poll_sidebar_metrics()
-
-        # 1111111111111111111111111111111111111111
 
     st.title("AI Real-time GYM Coach")
 
@@ -911,6 +956,8 @@ def main():
 
     else:
 
+        _warmup_pose_landmarker()
+
         context = webrtc_streamer(
 
             key=f"exercise-analysis-{st.session_state.workout_session_id}",
@@ -919,15 +966,7 @@ def main():
 
             video_processor_factory=VideoProcessorClass,
 
-            rtc_configuration={
-                "iceServers": [
-                    {
-                        "urls": [
-                            "stun:stun.l.google.com:19302"
-                        ]
-                    }
-                ]
-            },
+            rtc_configuration=_get_rtc_configuration(),
 
             media_stream_constraints={
                 "video": True,
@@ -937,7 +976,14 @@ def main():
             async_processing=True
         )
 
-        inject_webrtc_styles()
+        is_playing = bool(
+            context and getattr(context, "state", None) and context.state.playing
+        )
+        is_signalling = bool(
+            context and getattr(context, "state", None) and context.state.signalling
+        )
+        if not is_playing and not is_signalling:
+            inject_webrtc_styles()
 
     # END FIX-51
     # 4444444444444444444444444444444444444444
@@ -962,25 +1008,6 @@ def main():
     # Placeholders are outside the fragment
     # and replaced, not appended to.
 
-    #render_sidebar_metrics(metrics_slot)
-
-    if st.session_state.get("coach_feedback"):
-
-        feedback_slot.success(
-            f"🤖 **Coach:** {st.session_state.coach_feedback}"
-        )
-
-    if st.session_state.get("audio_to_play"):
-
-        # Full app reruns retain the clip without
-        # restarting it automatically.
-
-        audio_slot.audio(
-            st.session_state.audio_to_play,
-            format="audio/mpeg",
-            autoplay=False
-        )
-
     worker = st.session_state.get("voice_pipeline")
 
     pending = st.session_state.pop(
@@ -990,17 +1017,58 @@ def main():
 
     if pending and worker is not None:
 
-        worker.process_event(
-            pending[0],
-            pending[1],
-            {}
+        if pending[0] == "workout_started":
+            # Generate the initial cue synchronously inside the Start click gesture
+            # so browser autoplay has an active gesture and audio mounts immediately.
+            try:
+                start_res = worker.pipeline.process_event(
+                    pending[0],
+                    pending[1],
+                    {}
+                )
+                if start_res:
+                    audio, text = start_res
+                    st.session_state.audio_to_play = audio
+                    st.session_state.coach_feedback = text
+            except Exception as error:
+                print(
+                    f"[Coach] Start voice failed: {type(error).__name__}",
+                    flush=True
+                )
+        else:
+            worker.process_event(
+                pending[0],
+                pending[1],
+                {}
+            )
+
+    if st.session_state.get("coach_feedback"):
+
+        feedback_slot.success(
+            f"🤖 **Coach:** {st.session_state.coach_feedback}"
         )
+
+    if st.session_state.get("audio_to_play"):
+
+        audio_bytes = st.session_state.audio_to_play
+        audio_slot.audio(
+            audio_bytes,
+            format=detect_audio_format(audio_bytes),
+            autoplay=True
+        )
+
+    is_playing = bool(
+        context and getattr(context, "state", None) and context.state.playing
+    )
+    is_signalling = bool(
+        context and getattr(context, "state", None) and context.state.signalling
+    )
 
     poll_interval = (
         0.5
         if (
-            workout_started
-            or (worker and worker.has_work())
+            is_playing
+            or (not is_signalling and worker and worker.has_work())
         )
         else None
     )
@@ -1038,8 +1106,6 @@ def main():
                     "See terminal for details."
                 )
 
-        #render_sidebar_metrics(metrics_slot)
-
         saved_sets = st.session_state.get(
             "last_saved_sets_completed",
             0
@@ -1056,22 +1122,6 @@ def main():
                 f"sets={saved_sets}",
                 flush=True
             )
-
-        # Transition out of active UI before
-        # publishing the closing audio.
-        #
-        # One full rerun at automatic completion,
-        # not every 0.25 seconds.
-
-        if (
-            active
-            and not st.session_state.get("workout_started", False)
-        ):
-
-            st.session_state.audio_to_play = None
-            st.session_state.coach_feedback = ""
-
-            st.rerun()
 
         if worker is not None:
 
@@ -1097,7 +1147,7 @@ def main():
 
                     audio_slot.audio(
                         audio,
-                        format="audio/mpeg",
+                        format=detect_audio_format(audio),
                         autoplay=True
                     )
 
@@ -1110,12 +1160,12 @@ def main():
                         flush=True
                     )
 
-        # Keep polling after manual/automatic End
-        # until closing feedback arrives.
-        #
-        # After closing clip arrives, leave it mounted.
-        # The next normal full rerun disables idle polling;
-        # do not interrupt the final voice with a rerun.
+        # Transition out of active UI after publishing/preserving completion state.
+        if (
+            active
+            and not st.session_state.get("workout_started", False)
+        ):
+            st.rerun()
 
     poll_live_updates()
 
