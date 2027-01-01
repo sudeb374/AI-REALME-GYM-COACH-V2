@@ -356,9 +356,35 @@ def _read_config_value(key):
         return ""
 
 
+@st.cache_data(ttl=1800, show_spinner=False)
+def _fetch_metered_ice_servers(domain, api_key):
+    """Fetch dynamic ICE/TURN servers from Metered.ca without exposing credentials."""
+    import json
+    import urllib.parse
+    import urllib.request
+
+    clean_domain = domain.replace("https://", "").replace("http://", "").strip("/")
+    query = urllib.parse.urlencode({"apiKey": api_key})
+    url = f"https://{clean_domain}/api/v1/turn/credentials?{query}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        return data if isinstance(data, list) else []
+
+
 def _get_rtc_configuration():
-    """Build WebRTC ICE servers supporting custom TURN, HF/Twilio TURN, and multi-STUN fallback."""
+    """Build WebRTC ICE servers supporting Metered TURN, custom TURN, Twilio/HF, and multi-STUN."""
     ice_servers = []
+
+    metered_domain = _read_config_value("METERED_DOMAIN")
+    metered_key = _read_config_value("METERED_API_KEY")
+    if metered_domain and metered_key:
+        try:
+            metered_servers = _fetch_metered_ice_servers(metered_domain, metered_key)
+            if metered_servers:
+                ice_servers.extend(metered_servers)
+        except Exception as error:
+            print(f"[WebRTC] Metered TURN lookup failed: {type(error).__name__}", flush=True)
 
     turn_url = _read_config_value("TURN_SERVER_URL")
     turn_username = _read_config_value("TURN_USERNAME")
