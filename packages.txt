@@ -1,2 +1,6 @@
 libgl1
 libglib2.0-0
+libgles2
+libegl1
+libgomp1
+libusb-1.0-0
