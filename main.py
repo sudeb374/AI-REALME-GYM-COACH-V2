@@ -49,7 +49,9 @@ def _fetch_metered_ice_servers(domain, api_key):
 def _get_rtc_configuration():
     ice_servers = []
 
-    metered_domain = _read_config_value("METERED_DOMAIN")
+    metered_domain = _read_config_value("METERED_DOMAIN") or _read_config_value("METERED_APP")
+    if metered_domain and "." not in metered_domain:
+        metered_domain = f"{metered_domain}.metered.live"
     metered_key = _read_config_value("METERED_API_KEY")
     if metered_domain and metered_key:
         try:
@@ -62,10 +64,18 @@ def _get_rtc_configuration():
     turn_url = _read_config_value("TURN_SERVER_URL")
     turn_username = _read_config_value("TURN_USERNAME")
     turn_password = _read_config_value("TURN_PASSWORD")
-    if turn_url and turn_username and turn_password:
+    if turn_username and turn_password:
+        default_metered_turns = [
+            "turn:global.relay.metered.ca:80",
+            "turn:global.relay.metered.ca:80?transport=tcp",
+            "turn:global.relay.metered.ca:443",
+            "turns:global.relay.metered.ca:443?transport=tcp",
+        ]
+        urls = [u.strip() for u in turn_url.split(",") if u.strip()] if turn_url else default_metered_turns
+        ice_servers.append({"urls": ["stun:stun.relay.metered.ca:80"]})
         ice_servers.append(
             {
-                "urls": [u.strip() for u in turn_url.split(",") if u.strip()],
+                "urls": urls,
                 "username": turn_username,
                 "credential": turn_password,
             }
