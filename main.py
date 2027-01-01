@@ -1,19 +1,5 @@
-import socket
-
-_original_getaddrinfo = socket.getaddrinfo
-
-def _ipv4_preferred(host, port, family=0, *args, **kwargs):
-    if family == 0 and host and ":" not in str(host):
-        try:
-            return _original_getaddrinfo(host, port, socket.AF_INET, *args, **kwargs)
-        except socket.gaierror:
-            pass
-    return _original_getaddrinfo(host, port, family, *args, **kwargs)
-
-socket.getaddrinfo = _ipv4_preferred
-
-
 import os
+import socket
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -417,7 +403,7 @@ def _get_rtc_configuration():
             print(f"[WebRTC] TURN lookup fallback: {type(error).__name__}", flush=True)
 
     try:
-        _original_getaddrinfo("stun.l.google.com", 19302, socket.AF_INET, socket.SOCK_DGRAM)
+        socket.getaddrinfo("stun.l.google.com", 19302, 0, socket.SOCK_DGRAM)
         ice_servers.append(
             {
                 "urls": [
